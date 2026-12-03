@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fake News Detection: Probable Outcome</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#F3F6FA;--card:#fff;--ink:#1F2937;--mute:#5B6575;--line:#C9D3E0;--navy:#12284C;--teal:#1B8A8F;--red:#B3382C;--grn:#2E7D4F;--amb:#C77D0A;--paper:#FBF8F1;--pink:#2A2418;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1724;--card:#182235;--ink:#E5EAF2;--mute:#9AA6B8;--line:#33425F;--navy:#6FA3E8;--teal:#4FC3C8;--red:#E5766B;--grn:#5CC28A;--amb:#E8A93B;--paper:#EDE6D6;--pink:#2A2418;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1724;--card:#182235;--ink:#E5EAF2;--mute:#9AA6B8;--line:#33425F;--navy:#6FA3E8;--teal:#4FC3C8;--red:#E5766B;--grn:#5CC28A;--amb:#E8A93B;--paper:#EDE6D6;--pink:#2A2418;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.45rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.92rem}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:10px 22px;font:inherit;font-weight:600;cursor:pointer}
+.btn.stop{background:var(--red)}
+.status{color:var(--mute);font-size:.9rem}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.scrollx{overflow-x:auto;padding-bottom:6px}
+.pipe{display:flex;align-items:stretch;gap:0;min-width:860px}
+.stage{flex:1;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:290px;transition:border-color .3s,box-shadow .3s,opacity .3s;opacity:.6;position:relative}
+.stage.out{flex:1.35}
+.stage.on{opacity:1;border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 22%,transparent)}
+.stage h2{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:center}
+.link{width:64px;position:relative;align-self:center;height:24px;flex:none}
+.link::before{content:"";position:absolute;left:0;right:10px;top:11px;border-top:3px dashed var(--line);transition:border-color .3s}
+.link::after{content:"";position:absolute;right:0;top:4px;border-left:11px solid var(--line);border-top:8px solid transparent;border-bottom:8px solid transparent;transition:border-color .3s}
+.link.on::before{border-top-color:var(--teal)}.link.on::after{border-left-color:var(--teal)}
+.dot{position:absolute;top:7px;left:0;width:10px;height:10px;border-radius:50%;background:var(--teal);opacity:0}
+.link.on .dot{animation:fly .8s ease-in 2}
+@keyframes fly{0%{left:0;opacity:1}100%{left:46px;opacity:1}}
+.paper{background:var(--paper);color:var(--pink);border:1px solid var(--line);border-radius:4px;padding:8px;width:100%;max-width:210px;margin:0 auto;box-shadow:3px 4px 0 var(--line);position:relative;overflow:hidden;transform:translateX(-30px);opacity:0;transition:transform .6s,opacity .6s}
+.paper.in{transform:none;opacity:1}
+.mast{font:700 .95rem Georgia,serif;text-align:center;border-bottom:2px solid var(--pink);padding-bottom:3px;letter-spacing:.08em}
+.date{font-size:.55rem;text-align:center;border-bottom:1px solid var(--pink);padding:2px 0;margin-bottom:5px}
+.hd{height:9px;background:var(--pink);border-radius:2px;margin:4px 0}
+.cols{display:flex;gap:6px;margin-top:6px}
+.cols.rev{flex-direction:row-reverse}
+.img{width:42%;height:62px;background:repeating-linear-gradient(45deg,#8a93a3 0 4px,#a9b1bf 4px 8px);border:1px solid var(--pink)}
+.tx{flex:1}.tx i{display:block;height:4px;background:#8b8372;margin:5px 0;border-radius:2px}
+.beam{position:absolute;top:0;bottom:0;width:26px;left:-30px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--teal) 55%,transparent),transparent);display:none}
+.paper.scan .beam{display:block;animation:sweep 1.1s linear infinite}
+@keyframes sweep{to{left:100%}}
+.tag{text-align:center;font-weight:700;color:var(--navy);margin-top:12px;font-size:1.05rem}
+.model{display:flex;flex-direction:column;align-items:center;justify-content:center;height:210px}
+.core{width:110px;height:110px;position:relative;display:flex;align-items:center;justify-content:center}
+.core svg{width:56px;height:56px;color:var(--teal);position:relative;z-index:2}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px dashed var(--line)}
+.ring.r2{inset:12px;border-style:solid;border-width:2px}
+.stage.busy .ring{border-color:var(--teal);animation:spin 3s linear infinite}
+.stage.busy .ring.r2{animation:spin 1.6s linear infinite reverse;border-top-color:transparent}
+.pulse{position:absolute;inset:18px;border-radius:50%;background:var(--teal);opacity:0}
+.stage.busy .pulse{animation:pulse 1.2s ease-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+.mname{margin-top:14px;font-weight:700;font-size:1.05rem;color:var(--navy)}
+.mst{font-size:.82rem;color:var(--mute);min-height:1.3em}
+.dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin:0 2px;opacity:.2}
+.stage.busy .dots span{animation:blink 1s infinite}.stage.busy .dots span:nth-child(2){animation-delay:.2s}.stage.busy .dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:1}}
+.rank{position:relative;height:200px;overflow:hidden}
+.col{position:absolute;top:0;bottom:0;width:33.333%;padding:0 4px;transition:transform .8s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;align-items:center}
+.rk{font-weight:700;font-size:.8rem;color:var(--mute)}
+.well{flex:1;width:34px;background:var(--bg);border:1px solid var(--line);border-radius:6px;position:relative;overflow:hidden;margin:4px 0}
+.fill{position:absolute;bottom:0;left:0;right:0;height:0;transition:height .9s}
+.cn{font-weight:700;font-size:.82rem;text-align:center}
+.cp{font-size:.82rem;color:var(--mute);min-height:1.2em}
+.verdict{text-align:center;font-weight:700;margin-top:8px;min-height:1.5em}
+.hint{color:var(--mute);font-size:.82rem;margin-top:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div class="wrap">
+<h1>Probable Outcome</h1>
+<div class="ctl"><button class="btn" id="go">Start</button><span class="status" id="st">Press Start. Press any key to stop.</span></div>
+<div class="scrollx"><div class="pipe">
+ <div class="stage" id="s1"><h2>News Article Input</h2>
+  <div class="paper" id="pp"><div class="beam"></div><div class="mast">THE DAILY</div><div class="date">Vol. 1 · Demo edition</div>
+   <div class="hd" id="h1" style="width:92%"></div><div class="hd" id="h2" style="width:70%"></div>
+   <div class="cols" id="cl"><div class="img"></div><div class="tx"><i></i><i></i><i></i><i></i><i></i></div></div>
+   <div class="tx" style="margin-top:4px"><i></i><i></i><i></i></div></div>
+  <div class="tag" id="pn">Paper –</div></div>
+ <div class="link" id="a1"><span class="dot"></span></div>
+ <div class="stage" id="s2"><h2>Proposed Model</h2><div class="model">
+  <div class="core"><span class="ring"></span><span class="ring r2"></span><span class="pulse"></span>
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+  <div class="mname">Proposed Model</div><div class="mst" id="ms">Idle</div><div class="dots"><span></span><span></span><span></span></div></div></div>
+ <div class="link" id="a2"><span class="dot"></span></div>
+ <div class="stage out" id="s3"><h2>Output and Ranking</h2><div class="rank" id="rk"></div><div class="verdict" id="vd"></div></div>
+</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const CL=[{n:'Original',c:'--grn'},{n:'Fake',c:'--red'},{n:'Manipulated',c:'--amb'}];
+const NP=12;let run=false,tok=0,loops=0,last=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('rk').innerHTML=CL.map((c,i)=>`<div class="col" id="c${i}" style="transform:translateX(${i*100}%)"><div class="rk" id="r${i}">–</div><div class="well"><div class="fill" id="f${i}" style="background:var(${c.c})"></div></div><div class="cn" id="n${i}">${c.n}</div><div class="cp" id="p${i}"></div></div>`).join('');
+function conf(){let a=CL.map(()=>Math.random()**2+0.03),s=a.reduce((x,y)=>x+y,0);
+ let v=a.map(x=>Math.round(x/s*1000)/10);v[0]=Math.round((100-v[1]-v[2])*10)/10;return v}
+function newPaper(){const r=(a,b)=>a+Math.random()*(b-a);
+ $('h1').style.width=r(75,98)+'%';$('h2').style.width=r(40,80)+'%';
+ $('cl').className='cols'+(Math.random()<.5?' rev':'');
+ $('pp').querySelectorAll('.tx i').forEach(i=>i.style.width=r(60,100)+'%')}
+function reset(){$('pp').classList.remove('in','scan');['s1','s2','s3'].forEach(i=>$(i).classList.remove('on','busy'));
+ ['a1','a2'].forEach(i=>$(i).classList.remove('on'));$('ms').textContent='Idle';$('vd').textContent='';
+ CL.forEach((_,i)=>{$('f'+i).style.height='0';$('p'+i).textContent='';$('r'+i).textContent='–'})}
+async function cycle(t){
+ reset();await sleep(400);if(t!=tok)return;
+ let p;do{p=1+Math.floor(Math.random()*NP)}while(p==last);last=p;loops++;
+ $('pn').textContent='Paper '+p;newPaper();
+ $('st').textContent='Step 1: news article input';$('s1').classList.add('on');void $('pp').offsetWidth;$('pp').classList.add('in');
+ await sleep(1800);if(t!=tok)return;
+ $('a1').classList.add('on');await sleep(900);if(t!=tok)return;
+ $('s1').classList.remove('on');$('s2').classList.add('on','busy');$('pp').classList.add('scan');
+ $('st').textContent='Step 2: Proposed Model evaluating Paper '+p;
+ for(const m of ['Reading article…','Analysing…','Deciding…']){$('ms').textContent=m;await sleep(1100);if(t!=tok)return}
+ $('pp').classList.remove('scan');$('s2').classList.remove('busy');$('ms').textContent='Done';
+ $('a2').classList.add('on');await sleep(900);if(t!=tok)return;
+ $('s2').classList.remove('on');$('s3').classList.add('on');$('st').textContent='Step 3: output with confidence';
+ const v=conf(),order=[0,1,2].sort((a,b)=>v[b]-v[a]);
+ order.forEach((idx,rank)=>{$('c'+idx).style.transform=`translateX(${rank*100}%)`;
+  $('r'+idx).textContent='#'+(rank+1);$('p'+idx).textContent=v[idx].toFixed(1)+'%';$('f'+idx).style.height=v[idx]+'%'});
+ $('vd').textContent=`Paper ${p}: ${CL[order[0]].n} (${v[order[0]].toFixed(1)}%)`;$('vd').style.color=`var(${CL[order[0]].c})`;
+ const wait=5000+Math.random()*1000;$('st').textContent='Result shown. Next loop in about 5-6 seconds. Press any key to stop.';
+ await sleep(wait);
+}
+async function loop(){const t=++tok;while(run&&t==tok){await cycle(t)}}
+function start(){if(run)return;run=true;$('go').textContent='Stop';$('go').classList.add('stop');$('go').blur();loop()}
+function stop(){if(!run)return;run=false;tok++;$('go').textContent='Start';$('go').classList.remove('stop');$('st').textContent='Stopped. Press Start to run again.'}
+$('go').onclick=()=>run?stop():start();
+document.addEventListener('keydown',e=>{if(run){e.preventDefault();stop()}});
+</script></body></html>

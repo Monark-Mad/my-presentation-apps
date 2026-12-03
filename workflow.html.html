@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fake News Detection: Interactive Workflow</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#F3F6FA;--card:#fff;--ink:#1F2937;--mute:#5B6575;--line:#DDE3EC;--navy:#12284C;--teal:#1B8A8F;--amb:#C77D0A;--red:#B3382C;--grn:#2E7D4F;--chip:#E8EEF6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1724;--card:#182235;--ink:#E5EAF2;--mute:#9AA6B8;--line:#2A3650;--navy:#6FA3E8;--teal:#4FC3C8;--amb:#E8A93B;--red:#E5766B;--grn:#5CC28A;--chip:#223049;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1724;--card:#182235;--ink:#E5EAF2;--mute:#9AA6B8;--line:#2A3650;--navy:#6FA3E8;--teal:#4FC3C8;--amb:#E8A93B;--red:#E5766B;--grn:#5CC28A;--chip:#223049;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:.95rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;position:relative}
+.step b{display:block;font-size:.75rem;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.step span{font-weight:600;font-size:.95rem}
+.step.on{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
+.step.done b{color:var(--grn)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);width:25%;transition:width .3s}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{margin:0 0 4px;font-size:1.2rem;color:var(--navy)}
+.panel p.lead{margin:0 0 14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.9rem}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.box{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.box h3{margin:0 0 4px;font-size:.95rem}
+.box p{margin:0;font-size:.88rem;color:var(--mute)}
+.g{border-left-color:var(--grn)}.a{border-left-color:var(--navy)}.m{border-left-color:var(--red)}.w{border-left-color:var(--amb)}
+.note{font-size:.85rem;color:var(--mute);margin-top:12px}
+.nav{display:flex;justify-content:space-between;margin-top:16px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:420px;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{background:var(--chip)}
+td input{width:64px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center;font:inherit}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:1.4rem;color:var(--navy)}
+.kpi small{color:var(--mute)}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;font-size:.78rem;color:#fff;margin:8px 0}
+.split div{display:flex;align-items:center;justify-content:center;transition:width .2s}
+input[type=range]{width:100%}
+@media(max-width:620px){.steps{grid-template-columns:repeat(2,1fr)}}
+
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:18px 0}
+.blk{border:2px solid var(--line);border-radius:10px;padding:14px 20px;font-weight:600;background:var(--bg);text-align:center;min-width:130px}
+.blk.src{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.blk.g{border-color:var(--grn)}.blk.a{border-color:var(--navy)}.blk.m{border-color:var(--red)}
+.arr{font-size:1.6rem;color:var(--mute)}
+.fan{display:flex;flex-direction:column;gap:10px}
+.fanarr{font-size:1.4rem;color:var(--mute);text-align:center}
+.big{font-size:1.05rem;padding:18px 26px}
+@media(max-width:620px){.arr.h{transform:rotate(90deg)}}
+.blk{font:inherit;font-weight:600;color:var(--ink);cursor:default}button.blk{cursor:pointer}button.blk.on{background:var(--teal);color:#fff;border-color:var(--teal)}.box.dim{opacity:.55}.blk.w{border-color:var(--amb)}
+
+.cg{display:grid;grid-template-columns:auto auto auto;gap:10px 12px;align-items:center;justify-items:center}
+.cg .arr{line-height:1}
+.cnt{border:2px solid var(--teal);border-radius:10px;padding:14px 20px;font-weight:600;background:var(--bg);text-align:center;min-width:110px}
+.cg .hd{font-size:.8rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.cg .tot{background:var(--teal);color:#fff;border-color:var(--teal)}
+</style></head>
+<body><div class="wrap">
+<h1>Multimodal Multilingual Fake News Detection: Workflow</h1>
+<p class="sub">Click a phase, or use Next/Back.</p>
+<div class="steps" id="steps"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="panel" id="panel"></div>
+<div class="nav"><button class="btn ghost" id="back">← Back</button><button class="btn" id="next">Next →</button></div>
+</div>
+<script>
+const P=[{n:'Phase 1',t:'Data collection'},{n:'Phase 2',t:'Feature extraction'},{n:'Phase 3',t:'Data pre-processing'},{n:'Phase 4',t:'Final Phase'}];
+let cur=0;const $=id=>document.getElementById(id);
+const V=[
+['Train','The model is shown many labelled examples (original, fake, manipulated) and learns the patterns that tell them apart.','t'],
+['Validate','While learning, the model is checked on separate examples it has not trained on. This helps us adjust its settings and avoid it just memorising the training data.','v'],
+['Test','At the end, the finished model is checked once on completely new examples. This shows how well it will work on real news it has never seen.','x']];
+function render(){
+ $('steps').innerHTML=P.map((p,i)=>`<button class="step ${i==cur?'on':''} ${i<cur?'done':''}" data-i="${i}"><b>${p.n}${i<cur?' ✓':''}</b><span>${p.t}</span></button>`).join('');
+ $('prog').style.width=((cur+1)/4*100)+'%';$('back').disabled=cur==0;$('next').disabled=cur==3;
+ let h='';
+ if(cur==0)h=`<h2>Phase 1: Data collection</h2>
+ <div class="flow"><div class="blk src big">For each language</div><div class="arr h">→</div>
+ <div class="cg">
+  <div></div><div></div><div class="hd">No. of Samples</div>
+  <div class="blk g">Original</div><div class="arr">→</div><div class="cnt">~500</div>
+  <div class="blk a">Fake</div><div class="arr">→</div><div class="cnt">~500</div>
+  <div class="blk m">Manipulated</div><div class="arr">→</div><div class="cnt">~500</div>
+  <div></div><div></div><div class="cnt tot">Total ~1500</div>
+ </div></div>`;
+ else if(cur==1)h=`<h2>Phase 2: Feature extraction</h2>
+ <div class="flow"><div class="blk src big">Input</div><div class="arr h">→</div>
+ <div class="fan"><div class="blk w">Metadata</div><div class="blk w">OCR characteristics</div></div><div class="arr h">→</div><div class="blk src big">Model training</div></div>`;
+ else if(cur==2)h=`<h2>Phase 3: Data pre-processing</h2>
+ <p class="lead">Raw data cannot be fed to a model directly. Pre-processing prepares it before training.</p>
+ <div class="flow"><div class="blk">Raw data</div><div class="arr h">→</div><div class="blk src">Pre-processing</div><div class="arr h">→</div><div class="blk">Clean, uniform data</div><div class="arr h">→</div><div class="blk src">Model</div></div>
+ <div class="grid">
+  <div class="box"><h3>Consistent format</h3><p>Pages and images come in different sizes and formats, so they are made uniform.</p></div>
+  <div class="box"><h3>Cleaner input</h3><p>Noise and errors in the extracted text and features are reduced.</p></div>
+  <div class="box"><h3>Fair learning</h3><p>The model learns from the content itself, not from accidental differences in the files.</p></div></div>`;
+ else h=`<h2>Final Phase</h2>
+ <div class="flow"><button class="blk ${sel=='t'?'on':''}" data-s="t">Train</button><div class="arr h">→</div><button class="blk" data-s="v">Validate</button><div class="arr h">→</div><button class="blk" data-s="x">Test</button></div>
+ <div class="grid">${V.map(v=>`<div class="box ${v[2]==sel?'':'dim'}"><h3>${v[0]}</h3><p>${v[1]}</p></div>`).join('')}</div>`;
+ $('panel').innerHTML=h;
+ document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==sel));
+}
+let sel='t';
+document.addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){sel=s.dataset.s;render();return}
+ const t=e.target.closest('.step');if(t){cur=+t.dataset.i;render()}});
+$('next').onclick=()=>{if(cur<3){cur++;render()}};
+$('back').onclick=()=>{if(cur>0){cur--;render()}};
+render();
+</script></body></html>
